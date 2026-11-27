@@ -4,6 +4,13 @@ from typing import Sequence
 
 from sorting_algorithms import SAMUEL_SORTS, SortFunction, SortResult
 
+from dewayne_algorithms import (
+    linear_search,
+    binary_search,
+    bubble_sort,
+    SearchResult,
+)
+
 
 SORT_ALGORITHMS: dict[str, SortFunction] = dict(SAMUEL_SORTS)
 
@@ -13,6 +20,8 @@ def register_sort_algorithm(name: str, algorithm: SortFunction) -> None:
     if not name.strip():
         raise ValueError("Algorithm name cannot be empty.")
     SORT_ALGORITHMS[name] = algorithm
+
+register_sort_algorithm("Bubble Sort", bubble_sort)
 
 
 def _read_dataset() -> list[int]:
