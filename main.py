@@ -1,15 +1,10 @@
-"""Menu-driven integration point for the team's sorting algorithms."""
+
+"""Menu-driven integration point for the team's searching and sorting algorithms."""
 
 from typing import Sequence
 
 from sorting_algorithms import SAMUEL_SORTS, SortFunction, SortResult
-
-from dewayne_algorithms import (
-    linear_search,
-    binary_search,
-    bubble_sort,
-    SearchResult,
-)
+from dewayne_algorithms import SearchResult, binary_search, bubble_sort, linear_search
 
 
 SORT_ALGORITHMS: dict[str, SortFunction] = dict(SAMUEL_SORTS)
@@ -21,6 +16,8 @@ def register_sort_algorithm(name: str, algorithm: SortFunction) -> None:
         raise ValueError("Algorithm name cannot be empty.")
     SORT_ALGORITHMS[name] = algorithm
 
+
+# Add Bubble Sort to Samuel's existing sorting algorithms.
 register_sort_algorithm("Bubble Sort", bubble_sort)
 
 
@@ -33,6 +30,15 @@ def _read_dataset() -> list[int]:
             return [int(value.strip()) for value in raw.split(",")]
         except ValueError:
             print("Please enter whole numbers separated by commas.")
+
+
+def _read_target() -> int:
+    while True:
+        raw = input("Enter the integer target to find: ").strip()
+        try:
+            return int(raw)
+        except ValueError:
+            print("Please enter a whole-number target.")
 
 
 def _display_result(result: SortResult) -> None:
@@ -62,14 +68,39 @@ def _display_comparison(results: Sequence[SortResult]) -> None:
         ))
 
 
+def _display_search_result(result: SearchResult) -> None:
+    print("\nAlgorithm:", result.algorithm)
+    print("Target:", result.target)
+
+    if result.sorted_for_search:
+        print("Sorted copy used for Binary Search:", result.values)
+        print("Note: index below refers to this sorted copy, not the original input.")
+        print("Runtime includes sorting; comparisons count only midpoint checks.")
+    else:
+        print("Searched dataset:", result.values)
+
+    print("Found:", "Yes" if result.found else "No")
+    print("Index:", result.index)
+    print("Comparisons:", result.comparisons)
+    print("Runtime: {:.6f} seconds".format(result.elapsed_seconds))
+    print("Result verified:", "Yes" if result.correct else "No")
+
+
 def run_menu() -> None:
     while True:
         names = list(SORT_ALGORITHMS)
+
         print("\nSEARCH AND SORTING TOOLKIT")
         for index, name in enumerate(names, start=1):
             print("{}. {}".format(index, name))
+
         compare_option = len(names) + 1
+        linear_option = compare_option + 1
+        binary_option = compare_option + 2
+
         print("{}. Compare all sorting algorithms".format(compare_option))
+        print("{}. Linear Search".format(linear_option))
+        print("{}. Binary Search".format(binary_option))
         print("0. Exit")
 
         choice = input("Choose an option: ").strip()
@@ -88,6 +119,7 @@ def run_menu() -> None:
             dataset = _read_dataset()
             print("Original:", dataset)
             _display_result(SORT_ALGORITHMS[name](dataset))
+
         elif option == compare_option:
             dataset = _read_dataset()
             print("Original:", dataset)
@@ -95,6 +127,17 @@ def run_menu() -> None:
                 algorithm(dataset) for algorithm in SORT_ALGORITHMS.values()
             ]
             _display_comparison(results)
+
+        elif option in (linear_option, binary_option):
+            dataset = _read_dataset()
+            target = _read_target()
+            print("Original:", dataset)
+
+            if option == linear_option:
+                _display_search_result(linear_search(dataset, target))
+            else:
+                _display_search_result(binary_search(dataset, target))
+
         else:
             print("Please choose one of the listed options.")
 
