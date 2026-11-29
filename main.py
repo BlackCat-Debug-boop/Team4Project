@@ -5,7 +5,8 @@ from typing import Sequence
 
 from sorting_algorithms import SAMUEL_SORTS, SortFunction, SortResult
 from dewayne_algorithms import SearchResult, binary_search, bubble_sort, linear_search
-
+from escatell_algorthims import escatell_quicksort 
+#Nadia mispelled algorithms
 
 SORT_ALGORITHMS: dict[str, SortFunction] = dict(SAMUEL_SORTS)
 
@@ -19,7 +20,8 @@ def register_sort_algorithm(name: str, algorithm: SortFunction) -> None:
 
 # Add Bubble Sort to Samuel's existing sorting algorithms.
 register_sort_algorithm("Bubble Sort", bubble_sort)
-
+#add quicksort
+register_sort_algorithm("Quick Sort", escatell_quicksort)
 
 def _read_dataset() -> list[int]:
     while True:
